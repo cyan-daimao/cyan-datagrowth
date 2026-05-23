@@ -1,0 +1,41 @@
+package com.cyan.datagrowth.application.growth.bo;
+
+import lombok.Data;
+
+import java.time.LocalDateTime;
+
+/**
+ * 人群包BO
+ *
+ * @author cy.Y
+ * @since 1.0.0
+ */
+@Data
+public class AudienceBO {
+    /** 主键ID */
+    private String id;
+    /** 人群包名称 */
+    private String audienceName;
+    /** 人群包描述 */
+    private String audienceDesc;
+    /** 实体类型 */
+    private String entityType;
+    /** 状态 */
+    private String status;
+    /** 最近任务ID */
+    private String latestTaskId;
+    /** 最近快照ID */
+    private String latestSnapshotId;
+    /** 最近人数 */
+    private Long latestCount;
+    /** 创建人 */
+    private String createBy;
+    /** 创建时间 */
+    private LocalDateTime createdAt;
+    /** 更新时间 */
+    private LocalDateTime updatedAt;
+    /** 规则JSON */
+    private String ruleJson;
+    /** 最近任务 */
+    private AudienceTaskBO latestTask;
+}
