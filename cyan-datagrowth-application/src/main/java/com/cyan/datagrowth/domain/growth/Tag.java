@@ -28,6 +28,8 @@ public class Tag {
     private String tagDesc;
     /** 实体类型 */
     private String entityType;
+    /** 实体ID物理字段名 */
+    private String entityIdColumn;
     /** 状态 */
     private String status;
     /** 最近任务ID */
@@ -61,7 +63,12 @@ public class Tag {
         if (tagName == null || tagName.isBlank()) {
             throw new BusinessException("标签名称不能为空");
         }
-        entityType = entityType == null || entityType.isBlank() ? "USER" : entityType;
+        if (entityType == null || entityType.isBlank()) {
+            throw new BusinessException("实体类型不能为空");
+        }
+        if (entityIdColumn == null || entityIdColumn.isBlank()) {
+            throw new BusinessException("实体ID字段不能为空");
+        }
         status = TagStatus.DRAFT.getCode();
         latestCount = latestCount == null ? 0L : latestCount;
         return repository.save(this);

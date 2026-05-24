@@ -50,9 +50,9 @@ public class GrowthTaskExecutor {
     @Value("${cyan.datagrowth.audience-member-table:growth_audience_member_snapshot}")
     private String audienceMemberTable;
 
-    /** 用户标签快照表 */
-    @Value("${cyan.datagrowth.user-tag-table:growth_user_tag_snapshot}")
-    private String userTagTable;
+    /** 实体标签快照表 */
+    @Value("${cyan.datagrowth.entity-tag-table:${cyan.datagrowth.user-tag-table:growth_entity_tag_snapshot}}")
+    private String entityTagTable;
 
     /** 执行人群包任务 */
     @Async
@@ -111,11 +111,11 @@ public class GrowthTaskExecutor {
             rule.updateQueryHash(selectionSql.getQueryHash(), tagRuleRepository);
 
             Long count = growthSqlExecutor.executeCountSql(selectionSql.getCountSql(), operator);
-            String insertSql = "INSERT INTO " + tableRef(userTagTable)
-                    + " (snapshot_id, tag_id, tag_code, tag_value_id, user_id, tag_value, created_at, updated_at, deleted_at) "
-                    + "SELECT '" + task.getSnapshotId() + "', " + tag.getId() + ", '" + escape(tag.getTagCode())
-                    + "', " + tagValue.getId() + ", `" + selectionSql.getEntityIdColumn()
-                    + "`, '" + escape(tagValue.getValueCode()) + "', current_timestamp, current_timestamp, null FROM (" + selectionSql.getMemberSql() + ") growth_members";
+            String insertSql = "INSERT INTO " + tableRef(entityTagTable)
+                    + " (snapshot_id, entity_type, entity_id, tag_id, tag_code, tag_value_id, tag_value, created_at, updated_at, deleted_at) "
+                    + "SELECT '" + task.getSnapshotId() + "', '" + escape(tag.getEntityType()) + "', `" + selectionSql.getEntityIdColumn()
+                    + "`, " + tag.getId() + ", '" + escape(tag.getTagCode()) + "', " + tagValue.getId()
+                    + ", '" + escape(tagValue.getValueCode()) + "', current_timestamp, current_timestamp, null FROM (" + selectionSql.getMemberSql() + ") growth_members";
             growthSqlExecutor.executeMetricSql(insertSql, operator);
             task.succeed(count, tagTaskRepository);
             tag.markReady(task.getId(), task.getSnapshotId(), count, tagRepository);

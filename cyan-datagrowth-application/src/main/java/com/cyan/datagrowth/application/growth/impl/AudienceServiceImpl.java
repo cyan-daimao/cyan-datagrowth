@@ -30,6 +30,11 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class AudienceServiceImpl implements AudienceService {
 
+    /** 用户实体类型 */
+    private static final String USER_ENTITY_TYPE = "USER";
+    /** 用户ID物理字段 */
+    private static final String USER_ENTITY_ID_COLUMN = "user_id";
+
     /** 人群包仓储 */
     private final AudienceRepository audienceRepository;
     /** 人群包规则仓储 */
@@ -45,13 +50,14 @@ public class AudienceServiceImpl implements AudienceService {
     @Transactional(rollbackFor = Exception.class)
     public AudienceBO create(AudienceCreateCmd cmd, String operator) {
         Audience audience = growthAppConvert.toAudience(cmd);
+        audience.setEntityType(USER_ENTITY_TYPE);
         audience.setCreateBy(operator);
         audience.setUpdateBy(operator);
         audience = audience.save(audienceRepository);
 
         AudienceRule rule = new AudienceRule();
         rule.setAudienceId(audience.getId());
-        rule.setRuleJson(JSON.toJSONString(cmd.getSelection()));
+        rule.setRuleJson(JSON.toJSONString(normalizeUserSelection(cmd.getSelection())));
         rule.setCreateBy(operator);
         rule.setUpdateBy(operator);
         rule = rule.save(audienceRuleRepository);
@@ -104,6 +110,17 @@ public class AudienceServiceImpl implements AudienceService {
         task.setCreateBy(operator);
         task.setUpdateBy(operator);
         return task.save(audienceTaskRepository);
+    }
+
+    /** 规范化用户圈选规则 */
+    private com.cyan.datametric.client.audience.request.MetricAudienceSelectionCmd normalizeUserSelection(
+            com.cyan.datametric.client.audience.request.MetricAudienceSelectionCmd selection) {
+        if (selection == null) {
+            throw new BusinessException("圈选规则不能为空");
+        }
+        selection.setEntityType(USER_ENTITY_TYPE);
+        selection.setEntityIdColumn(USER_ENTITY_ID_COLUMN);
+        return selection;
     }
 
     /** 组装人群包BO */

@@ -29,6 +29,8 @@ public class TagBO {
     private String tagDesc;
     /** 实体类型 */
     private String entityType;
+    /** 实体ID物理字段名 */
+    private String entityIdColumn;
     /** 默认标签值编码 */
     private String valueCode;
     /** 默认标签值名称 */

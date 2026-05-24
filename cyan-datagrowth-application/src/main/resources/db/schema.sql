@@ -73,6 +73,7 @@ CREATE TABLE IF NOT EXISTS growth_tag (
     tag_name VARCHAR(128) NOT NULL COMMENT '标签名称',
     tag_desc VARCHAR(512) COMMENT '标签描述',
     entity_type VARCHAR(32) NOT NULL DEFAULT 'USER' COMMENT '实体类型',
+    entity_id_column VARCHAR(64) NOT NULL DEFAULT 'user_id' COMMENT '实体ID物理字段',
     status VARCHAR(32) NOT NULL DEFAULT 'DRAFT' COMMENT '状态',
     latest_task_id BIGINT COMMENT '最近任务ID',
     latest_snapshot_id VARCHAR(64) COMMENT '最近快照ID',
@@ -154,18 +155,20 @@ CREATE TABLE IF NOT EXISTS growth_audience_member_snapshot (
     INDEX idx_audience_id (audience_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='人群包成员快照表';
 
-CREATE TABLE IF NOT EXISTS growth_user_tag_snapshot (
+CREATE TABLE IF NOT EXISTS growth_entity_tag_snapshot (
     snapshot_id VARCHAR(64) NOT NULL COMMENT '快照ID',
+    entity_type VARCHAR(32) NOT NULL COMMENT '实体类型',
+    entity_id VARCHAR(128) NOT NULL COMMENT '实体ID',
     tag_id BIGINT NOT NULL COMMENT '标签ID',
     tag_code VARCHAR(64) NOT NULL COMMENT '标签编码',
     tag_value_id BIGINT NOT NULL COMMENT '标签值ID',
-    user_id VARCHAR(128) NOT NULL COMMENT '用户ID',
     tag_value VARCHAR(128) NOT NULL COMMENT '标签值',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     deleted_at DATETIME DEFAULT NULL COMMENT '逻辑删除时间',
-    PRIMARY KEY (snapshot_id, tag_code, tag_value_id, user_id),
+    PRIMARY KEY (snapshot_id, entity_type, entity_id, tag_code, tag_value_id),
+    INDEX idx_entity (entity_type, entity_id),
     INDEX idx_tag_id (tag_id),
     INDEX idx_tag_value_id (tag_value_id),
     INDEX idx_tag_code (tag_code)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户标签快照表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='实体标签快照表';

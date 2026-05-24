@@ -17,9 +17,11 @@ import com.cyan.datagrowth.domain.growth.repository.TagRepository;
 import com.cyan.datagrowth.domain.growth.repository.TagRuleRepository;
 import com.cyan.datagrowth.domain.growth.repository.TagTaskRepository;
 import com.cyan.datagrowth.domain.growth.repository.TagValueRepository;
+import com.cyan.datametric.client.audience.request.MetricAudienceSelectionCmd;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
 import java.util.UUID;
@@ -56,6 +58,7 @@ public class TagServiceImpl implements TagService {
             throw new BusinessException("标签编码已存在");
         }
         TagGroup group = resolveGroup(cmd, operator);
+        MetricAudienceSelectionCmd selection = normalizeTagSelection(cmd);
         Tag tag = growthAppConvert.toTag(cmd);
         tag.setGroupId(group.getId());
         tag.setCreateBy(operator);
@@ -67,7 +70,7 @@ public class TagServiceImpl implements TagService {
         TagRule rule = new TagRule();
         rule.setTagId(tag.getId());
         rule.setTagValueId(value.getId());
-        rule.setRuleJson(JSON.toJSONString(cmd.getSelection()));
+        rule.setRuleJson(JSON.toJSONString(selection));
         rule.setCreateBy(operator);
         rule.setUpdateBy(operator);
         rule = rule.save(tagRuleRepository);
@@ -147,6 +150,23 @@ public class TagServiceImpl implements TagService {
         value.setCreateBy(operator);
         value.setUpdateBy(operator);
         return value.save(tagValueRepository);
+    }
+
+    /** 规范化标签圈选规则 */
+    private MetricAudienceSelectionCmd normalizeTagSelection(TagCreateCmd cmd) {
+        if (cmd.getSelection() == null) {
+            throw new BusinessException("标签圈选规则不能为空");
+        }
+        if (!StringUtils.hasText(cmd.getEntityType())) {
+            throw new BusinessException("实体类型不能为空");
+        }
+        if (!StringUtils.hasText(cmd.getEntityIdColumn())) {
+            throw new BusinessException("实体ID字段不能为空");
+        }
+        MetricAudienceSelectionCmd selection = cmd.getSelection();
+        selection.setEntityType(cmd.getEntityType());
+        selection.setEntityIdColumn(cmd.getEntityIdColumn());
+        return selection;
     }
 
     /** 创建任务 */

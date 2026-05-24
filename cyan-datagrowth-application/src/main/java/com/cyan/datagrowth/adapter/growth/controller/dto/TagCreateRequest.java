@@ -25,6 +25,10 @@ public class TagCreateRequest {
     private String tagName;
     /** 标签描述 */
     private String tagDesc;
+    /** 实体类型 */
+    private String entityType;
+    /** 实体ID物理字段名 */
+    private String entityIdColumn;
     /** 标签值编码 */
     private String valueCode;
     /** 标签值名称 */
