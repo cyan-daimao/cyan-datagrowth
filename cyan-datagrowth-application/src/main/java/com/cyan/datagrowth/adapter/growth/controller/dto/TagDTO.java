@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 标签DTO
@@ -15,6 +16,12 @@ import java.time.LocalDateTime;
 public class TagDTO {
     /** 主键ID */
     private String id;
+    /** 标签组ID */
+    private String groupId;
+    /** 标签组编码 */
+    private String groupCode;
+    /** 标签组名称 */
+    private String groupName;
     /** 标签编码 */
     private String tagCode;
     /** 标签名称 */
@@ -23,8 +30,10 @@ public class TagDTO {
     private String tagDesc;
     /** 实体类型 */
     private String entityType;
-    /** 命中标签值 */
-    private String tagValue;
+    /** 默认标签值编码 */
+    private String valueCode;
+    /** 默认标签值名称 */
+    private String valueName;
     /** 状态 */
     private String status;
     /** 最近任务ID */
@@ -43,6 +52,8 @@ public class TagDTO {
     private LocalDateTime updatedAt;
     /** 规则JSON */
     private String ruleJson;
+    /** 标签值列表 */
+    private List<TagValueDTO> values;
     /** 最近任务 */
     private TagTaskDTO latestTask;
 }

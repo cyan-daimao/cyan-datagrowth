@@ -20,6 +20,8 @@ public class TagTask {
     private String id;
     /** 标签ID */
     private String tagId;
+    /** 标签值ID */
+    private String tagValueId;
     /** 规则ID */
     private String ruleId;
     /** 快照ID */
@@ -58,6 +60,9 @@ public class TagTask {
     public TagTask save(TagTaskRepository repository) {
         if (tagId == null || tagId.isBlank()) {
             throw new BusinessException("标签ID不能为空");
+        }
+        if (tagValueId == null || tagValueId.isBlank()) {
+            throw new BusinessException("标签值ID不能为空");
         }
         if (ruleId == null || ruleId.isBlank()) {
             throw new BusinessException("规则ID不能为空");

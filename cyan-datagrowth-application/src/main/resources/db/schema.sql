@@ -51,13 +51,28 @@ CREATE TABLE IF NOT EXISTS growth_audience_task (
     INDEX idx_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='人群包计算任务表';
 
+CREATE TABLE IF NOT EXISTS growth_tag_group (
+    id BIGINT PRIMARY KEY COMMENT '主键',
+    group_code VARCHAR(64) NOT NULL COMMENT '标签组编码',
+    group_name VARCHAR(128) NOT NULL COMMENT '标签组名称',
+    group_desc VARCHAR(512) COMMENT '标签组描述',
+    status VARCHAR(32) NOT NULL DEFAULT 'ENABLE' COMMENT '状态',
+    create_by VARCHAR(64) COMMENT '创建人',
+    update_by VARCHAR(64) COMMENT '修改人',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    deleted_at DATETIME DEFAULT NULL COMMENT '逻辑删除时间',
+    UNIQUE KEY uk_group_code (group_code),
+    INDEX idx_group_name (group_name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='标签组表';
+
 CREATE TABLE IF NOT EXISTS growth_tag (
     id BIGINT PRIMARY KEY COMMENT '主键',
+    group_id BIGINT NOT NULL COMMENT '标签组ID',
     tag_code VARCHAR(64) NOT NULL COMMENT '标签编码',
     tag_name VARCHAR(128) NOT NULL COMMENT '标签名称',
     tag_desc VARCHAR(512) COMMENT '标签描述',
     entity_type VARCHAR(32) NOT NULL DEFAULT 'USER' COMMENT '实体类型',
-    tag_value VARCHAR(128) NOT NULL DEFAULT 'true' COMMENT '命中标签值',
     status VARCHAR(32) NOT NULL DEFAULT 'DRAFT' COMMENT '状态',
     latest_task_id BIGINT COMMENT '最近任务ID',
     latest_snapshot_id VARCHAR(64) COMMENT '最近快照ID',
@@ -68,13 +83,31 @@ CREATE TABLE IF NOT EXISTS growth_tag (
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     deleted_at DATETIME DEFAULT NULL COMMENT '逻辑删除时间',
     UNIQUE KEY uk_tag_code (tag_code),
+    INDEX idx_group_id (group_id),
     INDEX idx_tag_name (tag_name),
     INDEX idx_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='标签表';
 
+CREATE TABLE IF NOT EXISTS growth_tag_value (
+    id BIGINT PRIMARY KEY COMMENT '主键',
+    tag_id BIGINT NOT NULL COMMENT '标签ID',
+    value_code VARCHAR(64) NOT NULL COMMENT '标签值编码',
+    value_name VARCHAR(128) NOT NULL COMMENT '标签值名称',
+    value_desc VARCHAR(512) COMMENT '标签值描述',
+    default_value TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否默认命中值',
+    create_by VARCHAR(64) COMMENT '创建人',
+    update_by VARCHAR(64) COMMENT '修改人',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    deleted_at DATETIME DEFAULT NULL COMMENT '逻辑删除时间',
+    UNIQUE KEY uk_tag_value_code (tag_id, value_code),
+    INDEX idx_tag_id (tag_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='标签值表';
+
 CREATE TABLE IF NOT EXISTS growth_tag_rule (
     id BIGINT PRIMARY KEY COMMENT '主键',
     tag_id BIGINT NOT NULL COMMENT '标签ID',
+    tag_value_id BIGINT NOT NULL COMMENT '标签值ID',
     rule_json TEXT NOT NULL COMMENT '规则DSL快照',
     query_hash VARCHAR(64) COMMENT '查询特征哈希',
     create_by VARCHAR(64) COMMENT '创建人',
@@ -82,12 +115,14 @@ CREATE TABLE IF NOT EXISTS growth_tag_rule (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     deleted_at DATETIME DEFAULT NULL COMMENT '逻辑删除时间',
-    UNIQUE KEY uk_tag_id (tag_id)
+    UNIQUE KEY uk_tag_value_id (tag_value_id),
+    INDEX idx_tag_id (tag_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='标签规则表';
 
 CREATE TABLE IF NOT EXISTS growth_tag_task (
     id BIGINT PRIMARY KEY COMMENT '主键',
     tag_id BIGINT NOT NULL COMMENT '标签ID',
+    tag_value_id BIGINT NOT NULL COMMENT '标签值ID',
     rule_id BIGINT NOT NULL COMMENT '规则ID',
     snapshot_id VARCHAR(64) COMMENT '快照ID',
     query_hash VARCHAR(64) COMMENT '查询特征哈希',
@@ -104,6 +139,7 @@ CREATE TABLE IF NOT EXISTS growth_tag_task (
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     deleted_at DATETIME DEFAULT NULL COMMENT '逻辑删除时间',
     INDEX idx_tag_id (tag_id),
+    INDEX idx_tag_value_id (tag_value_id),
     INDEX idx_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='标签计算任务表';
 
@@ -120,12 +156,16 @@ CREATE TABLE IF NOT EXISTS growth_audience_member_snapshot (
 
 CREATE TABLE IF NOT EXISTS growth_user_tag_snapshot (
     snapshot_id VARCHAR(64) NOT NULL COMMENT '快照ID',
+    tag_id BIGINT NOT NULL COMMENT '标签ID',
     tag_code VARCHAR(64) NOT NULL COMMENT '标签编码',
+    tag_value_id BIGINT NOT NULL COMMENT '标签值ID',
     user_id VARCHAR(128) NOT NULL COMMENT '用户ID',
     tag_value VARCHAR(128) NOT NULL COMMENT '标签值',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     deleted_at DATETIME DEFAULT NULL COMMENT '逻辑删除时间',
-    PRIMARY KEY (snapshot_id, tag_code, user_id),
+    PRIMARY KEY (snapshot_id, tag_code, tag_value_id, user_id),
+    INDEX idx_tag_id (tag_id),
+    INDEX idx_tag_value_id (tag_value_id),
     INDEX idx_tag_code (tag_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户标签快照表';

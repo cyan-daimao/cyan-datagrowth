@@ -21,6 +21,9 @@ public class TagDO {
     /** 主键ID */
     @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;
+    /** 标签组ID */
+    @TableField("group_id")
+    private Long groupId;
     /** 标签编码 */
     @TableField("tag_code")
     private String tagCode;
@@ -33,9 +36,6 @@ public class TagDO {
     /** 实体类型 */
     @TableField("entity_type")
     private String entityType;
-    /** 命中标签值 */
-    @TableField("tag_value")
-    private String tagValue;
     /** 状态 */
     @TableField("status")
     private String status;

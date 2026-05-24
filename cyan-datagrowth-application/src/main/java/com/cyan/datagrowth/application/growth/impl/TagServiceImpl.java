@@ -8,11 +8,15 @@ import com.cyan.datagrowth.application.growth.bo.TagTaskBO;
 import com.cyan.datagrowth.application.growth.cmd.TagCreateCmd;
 import com.cyan.datagrowth.application.growth.convert.GrowthAppConvert;
 import com.cyan.datagrowth.domain.growth.Tag;
+import com.cyan.datagrowth.domain.growth.TagGroup;
 import com.cyan.datagrowth.domain.growth.TagRule;
 import com.cyan.datagrowth.domain.growth.TagTask;
+import com.cyan.datagrowth.domain.growth.TagValue;
+import com.cyan.datagrowth.domain.growth.repository.TagGroupRepository;
 import com.cyan.datagrowth.domain.growth.repository.TagRepository;
 import com.cyan.datagrowth.domain.growth.repository.TagRuleRepository;
 import com.cyan.datagrowth.domain.growth.repository.TagTaskRepository;
+import com.cyan.datagrowth.domain.growth.repository.TagValueRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +36,10 @@ public class TagServiceImpl implements TagService {
 
     /** 标签仓储 */
     private final TagRepository tagRepository;
+    /** 标签组仓储 */
+    private final TagGroupRepository tagGroupRepository;
+    /** 标签值仓储 */
+    private final TagValueRepository tagValueRepository;
     /** 标签规则仓储 */
     private final TagRuleRepository tagRuleRepository;
     /** 标签任务仓储 */
@@ -47,19 +55,24 @@ public class TagServiceImpl implements TagService {
         if (tagRepository.findByTagCode(cmd.getTagCode()) != null) {
             throw new BusinessException("标签编码已存在");
         }
+        TagGroup group = resolveGroup(cmd, operator);
         Tag tag = growthAppConvert.toTag(cmd);
+        tag.setGroupId(group.getId());
         tag.setCreateBy(operator);
         tag.setUpdateBy(operator);
         tag = tag.save(tagRepository);
 
+        TagValue value = createValue(tag.getId(), cmd, operator);
+
         TagRule rule = new TagRule();
         rule.setTagId(tag.getId());
+        rule.setTagValueId(value.getId());
         rule.setRuleJson(JSON.toJSONString(cmd.getSelection()));
         rule.setCreateBy(operator);
         rule.setUpdateBy(operator);
         rule = rule.save(tagRuleRepository);
 
-        TagTask task = createTask(tag.getId(), rule.getId(), operator);
+        TagTask task = createTask(tag.getId(), value.getId(), rule.getId(), operator);
         tag.markTaskSubmitted(task.getId(), tagRepository);
         growthTaskExecutor.runTagTask(task.getId(), operator);
         return getById(tag.getId());
@@ -92,16 +105,55 @@ public class TagServiceImpl implements TagService {
         if (rule == null) {
             throw new BusinessException("标签规则不存在");
         }
-        TagTask task = createTask(tag.getId(), rule.getId(), operator);
+        TagTask task = createTask(tag.getId(), rule.getTagValueId(), rule.getId(), operator);
         tag.markTaskSubmitted(task.getId(), tagRepository);
         growthTaskExecutor.runTagTask(task.getId(), operator);
         return getById(id);
     }
 
+    /** 解析或创建标签组 */
+    private TagGroup resolveGroup(TagCreateCmd cmd, String operator) {
+        if (cmd.getGroupId() != null && !cmd.getGroupId().isBlank()) {
+            TagGroup group = tagGroupRepository.findById(cmd.getGroupId());
+            if (group == null) {
+                throw new BusinessException("标签组不存在");
+            }
+            return group;
+        }
+        if (cmd.getGroupCode() == null || cmd.getGroupCode().isBlank()) {
+            throw new BusinessException("标签组编码不能为空");
+        }
+        TagGroup group = tagGroupRepository.findByGroupCode(cmd.getGroupCode());
+        if (group != null) {
+            return group;
+        }
+        group = new TagGroup();
+        group.setGroupCode(cmd.getGroupCode());
+        group.setGroupName(cmd.getGroupName());
+        group.setGroupDesc(cmd.getGroupDesc());
+        group.setCreateBy(operator);
+        group.setUpdateBy(operator);
+        return group.save(tagGroupRepository);
+    }
+
+    /** 创建标签值 */
+    private TagValue createValue(String tagId, TagCreateCmd cmd, String operator) {
+        TagValue value = new TagValue();
+        value.setTagId(tagId);
+        value.setValueCode(cmd.getValueCode() == null || cmd.getValueCode().isBlank() ? "hit" : cmd.getValueCode());
+        value.setValueName(cmd.getValueName() == null || cmd.getValueName().isBlank() ? "命中" : cmd.getValueName());
+        value.setValueDesc(cmd.getValueDesc());
+        value.setDefaultValue(true);
+        value.setCreateBy(operator);
+        value.setUpdateBy(operator);
+        return value.save(tagValueRepository);
+    }
+
     /** 创建任务 */
-    private TagTask createTask(String tagId, String ruleId, String operator) {
+    private TagTask createTask(String tagId, String tagValueId, String ruleId, String operator) {
         TagTask task = new TagTask();
         task.setTagId(tagId);
+        task.setTagValueId(tagValueId);
         task.setRuleId(ruleId);
         task.setSnapshotId(UUID.randomUUID().toString().replace("-", ""));
         task.setCreateBy(operator);
@@ -112,6 +164,17 @@ public class TagServiceImpl implements TagService {
     /** 组装标签BO */
     private TagBO assemble(Tag tag) {
         TagBO bo = growthAppConvert.toTagBO(tag);
+        TagGroup group = tagGroupRepository.findById(tag.getGroupId());
+        if (group != null) {
+            bo.setGroupCode(group.getGroupCode());
+            bo.setGroupName(group.getGroupName());
+        }
+        List<TagValue> values = tagValueRepository.listByTagId(tag.getId());
+        bo.setValues(values.stream().map(growthAppConvert::toTagValueBO).toList());
+        values.stream().filter(value -> Boolean.TRUE.equals(value.getDefaultValue())).findFirst().or(() -> values.stream().findFirst()).ifPresent(value -> {
+            bo.setValueCode(value.getValueCode());
+            bo.setValueName(value.getValueName());
+        });
         TagRule rule = tagRuleRepository.findByTagId(tag.getId());
         if (rule != null) {
             bo.setRuleJson(rule.getRuleJson());

@@ -11,14 +11,26 @@ import lombok.Data;
  */
 @Data
 public class TagCreateCmd {
+    /** 标签组ID */
+    private String groupId;
+    /** 标签组编码 */
+    private String groupCode;
+    /** 标签组名称 */
+    private String groupName;
+    /** 标签组描述 */
+    private String groupDesc;
     /** 标签编码 */
     private String tagCode;
     /** 标签名称 */
     private String tagName;
     /** 标签描述 */
     private String tagDesc;
-    /** 命中标签值 */
-    private String tagValue;
+    /** 标签值编码 */
+    private String valueCode;
+    /** 标签值名称 */
+    private String valueName;
+    /** 标签值描述 */
+    private String valueDesc;
     /** 指标圈选DSL */
     private MetricAudienceSelectionCmd selection;
 }

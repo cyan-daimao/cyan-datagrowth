@@ -24,6 +24,9 @@ public class TagRuleDO {
     /** 标签ID */
     @TableField("tag_id")
     private Long tagId;
+    /** 标签值ID */
+    @TableField("tag_value_id")
+    private Long tagValueId;
     /** 规则JSON */
     @TableField("rule_json")
     private String ruleJson;

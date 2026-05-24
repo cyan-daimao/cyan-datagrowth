@@ -19,6 +19,8 @@ public class TagRule {
     private String id;
     /** 标签ID */
     private String tagId;
+    /** 标签值ID */
+    private String tagValueId;
     /** 规则JSON */
     private String ruleJson;
     /** 查询特征哈希 */
@@ -41,6 +43,9 @@ public class TagRule {
     public TagRule save(TagRuleRepository repository) {
         if (tagId == null || tagId.isBlank()) {
             throw new BusinessException("标签ID不能为空");
+        }
+        if (tagValueId == null || tagValueId.isBlank()) {
+            throw new BusinessException("标签值ID不能为空");
         }
         if (ruleJson == null || ruleJson.isBlank()) {
             throw new BusinessException("标签规则不能为空");

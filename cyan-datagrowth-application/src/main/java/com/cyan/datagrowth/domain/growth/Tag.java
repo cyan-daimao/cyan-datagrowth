@@ -18,6 +18,8 @@ public class Tag {
 
     /** 主键ID */
     private String id;
+    /** 标签组ID */
+    private String groupId;
     /** 标签编码 */
     private String tagCode;
     /** 标签名称 */
@@ -26,8 +28,6 @@ public class Tag {
     private String tagDesc;
     /** 实体类型 */
     private String entityType;
-    /** 命中标签值 */
-    private String tagValue;
     /** 状态 */
     private String status;
     /** 最近任务ID */
@@ -55,11 +55,13 @@ public class Tag {
         if (tagCode == null || tagCode.isBlank()) {
             throw new BusinessException("标签编码不能为空");
         }
+        if (groupId == null || groupId.isBlank()) {
+            throw new BusinessException("标签组ID不能为空");
+        }
         if (tagName == null || tagName.isBlank()) {
             throw new BusinessException("标签名称不能为空");
         }
         entityType = entityType == null || entityType.isBlank() ? "USER" : entityType;
-        tagValue = tagValue == null || tagValue.isBlank() ? "true" : tagValue;
         status = TagStatus.DRAFT.getCode();
         latestCount = latestCount == null ? 0L : latestCount;
         return repository.save(this);

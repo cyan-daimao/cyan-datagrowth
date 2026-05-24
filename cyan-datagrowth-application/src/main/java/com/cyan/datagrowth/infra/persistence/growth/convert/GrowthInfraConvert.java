@@ -38,6 +38,18 @@ public interface GrowthInfraConvert {
     /** 转换标签 */
     Tag toTag(TagDO d);
 
+    /** 转换标签组DO */
+    TagGroupDO toTagGroupDO(TagGroup group);
+
+    /** 转换标签组 */
+    TagGroup toTagGroup(TagGroupDO d);
+
+    /** 转换标签值DO */
+    TagValueDO toTagValueDO(TagValue value);
+
+    /** 转换标签值 */
+    TagValue toTagValue(TagValueDO d);
+
     /** 转换标签规则DO */
     TagRuleDO toTagRuleDO(TagRule rule);
 

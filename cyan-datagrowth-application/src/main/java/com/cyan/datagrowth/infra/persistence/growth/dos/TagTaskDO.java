@@ -24,6 +24,9 @@ public class TagTaskDO {
     /** 标签ID */
     @TableField("tag_id")
     private Long tagId;
+    /** 标签值ID */
+    @TableField("tag_value_id")
+    private Long tagValueId;
     /** 规则ID */
     @TableField("rule_id")
     private Long ruleId;

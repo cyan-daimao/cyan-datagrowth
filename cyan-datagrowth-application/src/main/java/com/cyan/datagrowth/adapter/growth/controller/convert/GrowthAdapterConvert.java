@@ -30,4 +30,10 @@ public interface GrowthAdapterConvert {
     TagDTO toTagDTO(TagBO bo);
     /** 转换标签任务DTO */
     TagTaskDTO toTagTaskDTO(TagTaskBO bo);
+    /** 转换创建标签组命令 */
+    TagGroupCreateCmd toTagGroupCreateCmd(TagGroupCreateRequest request);
+    /** 转换标签组DTO */
+    TagGroupDTO toTagGroupDTO(TagGroupBO bo);
+    /** 转换标签值DTO */
+    TagValueDTO toTagValueDTO(TagValueBO bo);
 }
