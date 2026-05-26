@@ -160,11 +160,12 @@ public class TagServiceImpl implements TagService {
         if (!StringUtils.hasText(cmd.getEntityType())) {
             throw new BusinessException("实体类型不能为空");
         }
-        if (!StringUtils.hasText(cmd.getEntityIdColumn())) {
-            throw new BusinessException("实体ID字段不能为空");
+        if (!StringUtils.hasText(cmd.getEntityIdDimCode())) {
+            throw new BusinessException("实体ID维度不能为空");
         }
         MetricAudienceSelectionCmd selection = cmd.getSelection();
         selection.setEntityType(cmd.getEntityType());
+        selection.setEntityIdDimCode(cmd.getEntityIdDimCode());
         selection.setEntityIdColumn(cmd.getEntityIdColumn());
         return selection;
     }

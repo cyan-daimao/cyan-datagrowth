@@ -2,6 +2,7 @@ package com.cyan.datagrowth.application.growth.impl;
 
 import com.alibaba.fastjson2.JSON;
 import com.cyan.arch.common.api.BusinessException;
+import com.cyan.datametric.client.audience.request.MetricAudienceSelectionCmd;
 import com.cyan.datagrowth.application.growth.AudienceService;
 import com.cyan.datagrowth.application.growth.bo.AudienceBO;
 import com.cyan.datagrowth.application.growth.bo.AudienceTaskBO;
@@ -32,8 +33,6 @@ public class AudienceServiceImpl implements AudienceService {
 
     /** 用户实体类型 */
     private static final String USER_ENTITY_TYPE = "USER";
-    /** 用户ID物理字段 */
-    private static final String USER_ENTITY_ID_COLUMN = "user_id";
 
     /** 人群包仓储 */
     private final AudienceRepository audienceRepository;
@@ -113,13 +112,14 @@ public class AudienceServiceImpl implements AudienceService {
     }
 
     /** 规范化用户圈选规则 */
-    private com.cyan.datametric.client.audience.request.MetricAudienceSelectionCmd normalizeUserSelection(
-            com.cyan.datametric.client.audience.request.MetricAudienceSelectionCmd selection) {
+    private MetricAudienceSelectionCmd normalizeUserSelection(MetricAudienceSelectionCmd selection) {
         if (selection == null) {
             throw new BusinessException("圈选规则不能为空");
         }
         selection.setEntityType(USER_ENTITY_TYPE);
-        selection.setEntityIdColumn(USER_ENTITY_ID_COLUMN);
+        if (selection.getEntityIdDimCode() == null || selection.getEntityIdDimCode().isBlank()) {
+            throw new BusinessException("用户ID维度不能为空");
+        }
         return selection;
     }
 
@@ -129,10 +129,24 @@ public class AudienceServiceImpl implements AudienceService {
         AudienceRule rule = audienceRuleRepository.findByAudienceId(audience.getId());
         if (rule != null) {
             bo.setRuleJson(rule.getRuleJson());
+            fillEntityIdDimension(bo, rule.getRuleJson());
         }
         AudienceTask latestTask = audienceTaskRepository.findLatestByAudienceId(audience.getId());
         AudienceTaskBO taskBO = growthAppConvert.toAudienceTaskBO(latestTask);
         bo.setLatestTask(taskBO);
         return bo;
+    }
+
+    /** 填充实体ID维度信息 */
+    private void fillEntityIdDimension(AudienceBO bo, String ruleJson) {
+        try {
+            MetricAudienceSelectionCmd selection = JSON.parseObject(ruleJson, MetricAudienceSelectionCmd.class);
+            if (selection != null) {
+                bo.setEntityIdDimCode(selection.getEntityIdDimCode());
+                bo.setEntityIdColumn(selection.getEntityIdColumn());
+            }
+        } catch (Exception ignored) {
+            // 兼容历史规则快照，解析失败时只保留原始 ruleJson。
+        }
     }
 }

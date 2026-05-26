@@ -36,6 +36,9 @@ public class TagDO {
     /** 实体类型 */
     @TableField("entity_type")
     private String entityType;
+    /** 实体ID维度编码 */
+    @TableField("entity_id_dim_code")
+    private String entityIdDimCode;
     /** 实体ID物理字段名 */
     @TableField("entity_id_column")
     private String entityIdColumn;

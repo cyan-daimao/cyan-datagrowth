@@ -21,6 +21,10 @@ public class AudienceDTO {
     private String audienceDesc;
     /** 实体类型 */
     private String entityType;
+    /** 实体ID维度编码 */
+    private String entityIdDimCode;
+    /** 实体ID物理字段名 */
+    private String entityIdColumn;
     /** 状态 */
     private String status;
     /** 最近任务ID */

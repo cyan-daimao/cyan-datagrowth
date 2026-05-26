@@ -28,6 +28,8 @@ public class Tag {
     private String tagDesc;
     /** 实体类型 */
     private String entityType;
+    /** 实体ID维度编码 */
+    private String entityIdDimCode;
     /** 实体ID物理字段名 */
     private String entityIdColumn;
     /** 状态 */
@@ -66,8 +68,8 @@ public class Tag {
         if (entityType == null || entityType.isBlank()) {
             throw new BusinessException("实体类型不能为空");
         }
-        if (entityIdColumn == null || entityIdColumn.isBlank()) {
-            throw new BusinessException("实体ID字段不能为空");
+        if (entityIdDimCode == null || entityIdDimCode.isBlank()) {
+            throw new BusinessException("实体ID维度不能为空");
         }
         status = TagStatus.DRAFT.getCode();
         latestCount = latestCount == null ? 0L : latestCount;
